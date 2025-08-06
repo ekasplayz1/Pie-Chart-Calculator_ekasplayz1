@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pie Chart Calculator</title>
+  <style>
+    body {
+      font-family: 'Arial Black', sans-serif;
+      background: linear-gradient(to bottom right, #00eaff, #90e0ff);
+      text-align: center;
+      color: #000;
+    }
+    h1 {
+      font-size: 48px;
+      color: #330066;
+      text-shadow: 2px 2px #ff00cc;
+      margin-top: 20px;
+    }
+    .language-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin: 10px auto;
+    }
+    .flag-box {
+      font-weight: bold;
+      font-size: 20px;
+      border: 3px solid black;
+      padding: 5px 15px;
+      background: white;
+    }
+    select {
+      font-size: 20px;
+      padding: 5px 10px;
+    }
+    label {
+      font-size: 20px;
+      display: block;
+      margin-top: 20px;
+      color: #003344;
+    }
+    input {
+      font-size: 28px;
+      padding: 5px;
+      text-align: center;
+      border: 4px solid black;
+      width: 200px;
+      font-weight: bold;
+      color: red;
+    }
+    button {
+      font-size: 18px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    #output {
+      background: white;
+      margin: 20px auto;
+      padding: 20px;
+      max-width: 400px;
+      text-align: left;
+      font-family: Arial;
+      font-size: 16px;
+      white-space: pre-wrap;
+    }
+    canvas {
+      margin-top: 20px;
+      border: 2px solid black;
+    }
+  </style>
+</head>
+<body>
+  <h1>PIE CHART CALCULATOR</h1>
+
+  <div class="language-container">
+    <div class="flag-box" id="langLabel">USA</div>
+    <select id="language" onchange="updateLang()">
+      <option value="en">USA</option>
+      <option value="es">SPAIN</option>
+      <option value="zh">CHINA</option>
+      <option value="zh-tw">TAIWAN</option>
+      <option value="ko">SOUTH KOREA</option>
+      <option value="ja">JAPAN</option>
+      <option value="pa">SIKH FLAG</option>
+      <option value="hi">INDIA</option>
+      <option value="fr">FRANCE</option>
+      <option value="de">GERMANY</option>
+      <option value="th">THAILAND</option>
+    </select>
+  </div>
+
+  <label for="value">YOUR VALUE</label>
+  <input type="number" id="value" placeholder="e.g. 26">
+
+  <label for="total">TOTAL VALUE</label>
+  <input type="number" id="total" placeholder="e.g. 117">
+
+  <button onclick="calculate()">Calculate</button>
+
+  <canvas id="pieChart" width="300" height="300"></canvas>
+
+  <div id="output"></div>
+
+  <script>
+    const translations = {
+      en: { title: "Pie Chart Calculation Steps:", step1: "Step 1:", step2: "Step 2:", step3: "Step 3:", result: "Result:" },
+      es: { title: "Pasos de cálculo del gráfico circular:", step1: "Paso 1:", step2: "Paso 2:", step3: "Paso 3:", result: "Resultado:" },
+      zh: { title: "饼图计算步骤：", step1: "步骤 1：", step2: "步骤 2：", step3: "步骤 3：", result: "结果：" },
+      "zh-tw": { title: "圓餅圖計算步驟：", step1: "步驟 1：", step2: "步驟 2：", step3: "步驟 3：", result: "結果：" },
+      ko: { title: "원형 차트 계산 단계:", step1: "1단계:", step2: "2단계:", step3: "3단계:", result: "결과:" },
+      ja: { title: "円グラフの計算手順：", step1: "ステップ1：", step2: "ステップ2：", step3: "ステップ3：", result: "結果：" },
+      pa: { title: "ਪਾਈ ਚਾਰਟ ਦੀ ਗਣਨਾ:", step1: "ਪਹਿਲਾ ਕਦਮ:", step2: "ਦੂਜਾ ਕਦਮ:", step3: "ਤੀਜਾ ਕਦਮ:", result: "ਨਤੀਜਾ:" },
+      hi: { title: "पाई चार्ट गणना के चरण:", step1: "चरण 1:", step2: "चरण 2:", step3: "चरण 3:", result: "परिणाम:" },
+      fr: { title: "Étapes de calcul du graphique circulaire:", step1: "Étape 1:", step2: "Étape 2:", step3: "Étape 3:", result: "Résultat:" },
+      de: { title: "Berechnungsschritte für Kreisdiagramm:", step1: "Schritt 1:", step2: "Schritt 2:", step3: "Schritt 3:", result: "Ergebnis:" },
+      th: { title: "ขั้นตอนการคำนวณแผนภูมิวงกลม:", step1: "ขั้นตอนที่ 1:", step2: "ขั้นตอนที่ 2:", step3: "ขั้นตอนที่ 3:", result: "ผลลัพธ์:" }
+    };
+
+    function updateLang() {
+      const label = document.getElementById("language").selectedOptions[0].text;
+      document.getElementById("langLabel").innerText = label;
+    }
+
+    function calculate() {
+      const value = parseFloat(document.getElementById("value").value);
+      const total = parseFloat(document.getElementById("total").value);
+      const lang = document.getElementById("language").value;
+      const t = translations[lang] || translations["en"];
+
+      if (isNaN(value) || isNaN(total) || total <= 0) {
+        document.getElementById("output").innerText = "Please enter valid numbers (total must be > 0)";
+        return;
+      }
+
+      const fraction = value / total;
+      const percent = fraction * 100;
+      const degrees = fraction * 360;
+
+      const output = `${t.title}
+${t.step1} ${value} ÷ ${total} = ${fraction.toFixed(4)}
+
+${t.step2} ${fraction.toFixed(4)} × 100 = ${percent.toFixed(2)}%
+
+${t.step3} ${percent.toFixed(2)}% × 360 ÷ 100 = ${degrees.toFixed(2)}°
+
+${t.result}
+Percent: ${percent.toFixed(2)}%
+Degrees: ${degrees.toFixed(2)}°`;
+
+      document.getElementById("output").innerText = output;
+      drawPie(degrees);
+    }
+
+    function drawPie(degrees) {
+      const canvas = document.getElementById("pieChart");
+      const ctx = canvas.getContext("2d");
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = 120;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+      ctx.fillStyle = "#f0f0f0";
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.arc(centerX, centerY, radius, 0, (degrees * Math.PI / 180), false);
+      ctx.closePath();
+      ctx.fillStyle = "#00aaff";
+      ctx.fill();
+      ctx.stroke();
+    }
+  </script>
+</body>
+</html>
